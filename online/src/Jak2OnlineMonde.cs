@@ -1,5 +1,5 @@
-// ============================================================================
-//  JAK 3 EN LIGNE - le MONDE EN LIGNE (session publique facon "GTA en ligne")
+﻿// ============================================================================
+//  JAK 2 EN LIGNE - le MONDE EN LIGNE (session publique facon "GTA en ligne")
 //
 //  * identite de chaque joueur : cle RSA gardee sur son PC (protegee par Windows).
 //    Chaque message important (chat, elimination, profil) est signe : personne ne

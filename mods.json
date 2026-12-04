@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceName": "Mita",
+  "lastUpdated": "2026-10-11T14:00:00Z",
+  "mods": {
+    "jak2-online": {
+      "displayName": "Jak 2 Online",
+      "description": "Jak 2 en ligne : monde partagé, sessions, PvP.",
+      "authors": [
+        "Mita"
+      ],
+      "tags": [
+        "multiplayer"
+      ],
+      "supportedGames": [
+        "jak2"
+      ],
+      "versions": [
+        {
+          "version": "1.0.9",
+          "publishedDate": "2026-10-11T14:00:00Z",
+          "supportedGames": [
+            "jak2"
+          ],
+          "assets": {
+            "windows": "https://raw.githubusercontent.com/MizuMita/mita/main/dist/jak2-online-windows-1.0.9.zip",
+            "linux": null,
+            "macos": null
+          }
+        }
+      ],
+      "websiteUrl": "https://github.com/MizuMita/mita"
+    }
+  },
+  "texturePacks": {}
+}
