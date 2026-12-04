@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 //  JAK 2 EN LIGNE - Jak2Online.exe
 //  Programme compagnon du mod "Jak 2 Coop Multiplayer" (OpenGOAL).
 //
@@ -3963,13 +3963,13 @@ namespace Jak2Online
             cboLang = new ComboBox();
             cboLang.DropDownStyle = ComboBoxStyle.DropDownList;
             cboLang.Items.Add(W("Langue : automatique"));
-            cboLang.Items.Add("FranÃ§ais");
+            cboLang.Items.Add("Français");
             cboLang.Items.Add("English");
             cboLang.SetBounds(222, 25, 170, 23);
             gb1.Controls.Add(cboLang);
-            rbNet = ModeRadio(gb1, W("Internet gratuit"), W("rien Ã  configurer, le plus simple"), 58);
-            rbHost = ModeRadio(gb1, W("HÃ©berger sur ce PC"), W("tes amis rejoignent ton IP"), 82);
-            rbJoin = ModeRadio(gb1, W("Rejoindre l'IP d'un ami"), W("son PC hÃ©berge la partie"), 106);
+            rbNet = ModeRadio(gb1, W("Internet gratuit"), W("rien à configurer, le plus simple"), 58);
+            rbHost = ModeRadio(gb1, W("Héberger sur ce PC"), W("tes amis rejoignent ton IP"), 82);
+            rbJoin = ModeRadio(gb1, W("Rejoindre l'IP d'un ami"), W("son PC héberge la partie"), 106);
             lblServerCaption = CardLabel(gb1, W("Adresse du serveur :"), 12, 143);
             txtServer = new TextBox();
             txtServer.SetBounds(140, 140, 132, 23);
@@ -4001,7 +4001,7 @@ namespace Jak2Online
             btnCopyCode.SetBounds(330, 24, 62, 28);
             btnCopyCode.Click += delegate
             {
-                try { if (client.SessionCode.Length > 0) { Clipboard.SetText(client.SessionCode); QueueLog(W("Code copiÃ© : ") + client.SessionCode); } } catch (Exception) { }
+                try { if (client.SessionCode.Length > 0) { Clipboard.SetText(client.SessionCode); QueueLog(W("Code copié : ") + client.SessionCode); } } catch (Exception) { }
             };
             gb2.Controls.Add(btnCopyCode);
             btnWorld = new Button();
@@ -4009,13 +4009,13 @@ namespace Jak2Online
             btnWorld.SetBounds(12, 64, 122, 32);
             btnWorld.Click += delegate { client.UiJoinWorld(); };
             gb2.Controls.Add(btnWorld);
-            new ToolTip().SetToolTip(btnWorld, W("La grande partie ouverte Ã  tout le monde (sans code)"));
+            new ToolTip().SetToolTip(btnWorld, W("La grande partie ouverte à tout le monde (sans code)"));
             btnPrivate = new Button();
-            btnPrivate.Text = W("Partie privÃ©e");
+            btnPrivate.Text = W("Partie privée");
             btnPrivate.SetBounds(140, 64, 122, 32);
             btnPrivate.Click += delegate { client.UiCreate(false, 8, true); };
             gb2.Controls.Add(btnPrivate);
-            new ToolTip().SetToolTip(btnPrivate, W("CrÃ©e une partie avec un code Ã  donner Ã  tes amis (8 joueurs, PvP)"));
+            new ToolTip().SetToolTip(btnPrivate, W("Crée une partie avec un code à donner à tes amis (8 joueurs, PvP)"));
             btnLeave = new Button();
             btnLeave.Text = W("Quitter la session");
             btnLeave.SetBounds(268, 64, 124, 32);
@@ -4070,7 +4070,7 @@ namespace Jak2Online
             gb3.Controls.Add(cboPad);
             new ToolTip().SetToolTip(cboPad, W("Manette J2 :"));
             CheckBox chkSide = new CheckBox();
-            chkSide.Text = W("CÃ´te Ã  cÃ´te");
+            chkSide.Text = W("Côte à côte");
             chkSide.Checked = true;
             chkSide.SetBounds(298, 103, 100, 24);
             chkSide.CheckedChanged += delegate { LocalJ2.SideBySide = chkSide.Checked; };
@@ -4104,7 +4104,7 @@ namespace Jak2Online
             lstLog.Font = small;
             Controls.Add(lstLog);
             chkStartup = new CheckBox();
-            chkStartup.Text = W("Lancer avec Windows (fenÃªtre rÃ©duite)");
+            chkStartup.Text = W("Lancer avec Windows (fenêtre réduite)");
             chkStartup.SetBounds(434, 578, 336, 24);
             chkStartup.CheckedChanged += delegate { SetStartup(chkStartup.Checked); SaveIni(); };
             Controls.Add(chkStartup);
@@ -4154,7 +4154,7 @@ namespace Jak2Online
                 try { Directory.CreateDirectory(br); } catch (Exception) { }
                 client.BridgeDir = br;
             }
-            QueueLog(gameDir != null ? W("Jeu trouvÃ© : ") + gameDir : W("Jeu introuvable : clique sur ... pour choisir gk.exe"));
+            QueueLog(gameDir != null ? W("Jeu trouvé : ") + gameDir : W("Jeu introuvable : clique sur ... pour choisir gk.exe"));
             QueueLog(W("Dossier d'echange avec le jeu : ") + client.BridgeDir);
             client.Start();
             UpdateModeUi();
@@ -4273,7 +4273,7 @@ namespace Jak2Online
                 {
                     SetStartup(false);
                     chkStartup.Checked = false;
-                    QueueLog(W("DÃ©marrage avec Windows dÃ©sactivÃ© (recochable en bas Ã  droite)."));
+                    QueueLog(W("Démarrage avec Windows désactivé (recochable en bas à droite)."));
                 }
                 if (iniPath != null) File.AppendAllText(iniPath, Environment.NewLine + "demarrage_v2=1" + Environment.NewLine);
             }
@@ -4465,7 +4465,7 @@ namespace Jak2Online
             bool host = Mode == MODE_HOST;
             txtServer.Visible = custom || host;
             lblServerCaption.Visible = custom || host;
-            lblServerCaption.Text = host ? W("Port Ã  ouvrir :") : W("Adresse du serveur :");
+            lblServerCaption.Text = host ? W("Port à ouvrir :") : W("Adresse du serveur :");
             if (host && txtServer.Text.IndexOf(':') < 0 && txtServer.Text.Trim().Length == 0) txtServer.Text = Proto.DefaultPort.ToString();
         }
 
@@ -4671,13 +4671,13 @@ namespace Jak2Online
             bool game = client.GameAttached;
             if (btnBotUi != null) btnBotUi.Visible = client.IsCreateur;
             // 3. jouer
-            string pt = game ? W("Jeu lancÃ©") : "\u25B6  " + W("JOUER Ã€ JAK 2");
+            string pt = game ? W("Jeu lancé") : "\u25B6  " + W("JOUER À JAK 2");
             if (btnPlay.Text != pt) btnPlay.Text = pt;
             btnPlay.Enabled = !game;
             btnPlay.BackColor = game ? Color.FromArgb(150, 160, 170) : Color.FromArgb(46, 158, 79);
             string gp = gameDir != null ? W("Jeu : ") + gameDir : W("Jeu introuvable : clique sur ... pour choisir gk.exe");
             if (lblGamePath.Text != gp) lblGamePath.Text = gp;
-            btnJ2.Text = client.LocalJ2Running ? W("ArrÃªter le joueur 2 local") : W("+ Joueur 2 local");
+            btnJ2.Text = client.LocalJ2Running ? W("Arrêter le joueur 2 local") : W("+ Joueur 2 local");
             LangFirstRun();
             lock (pendingLog)
             {
@@ -4690,17 +4690,17 @@ namespace Jak2Online
             }
             client.French = French; client.LangForce = LangForce;
             // 1. connexion
-            btnConnect.Text = client.WantConnected ? W("DÃ©connecter") : W("Se connecter");
+            btnConnect.Text = client.WantConnected ? W("Déconnecter") : W("Se connecter");
             bool free = !client.WantConnected;
             rbNet.Enabled = free; rbHost.Enabled = free; rbJoin.Enabled = free;
             txtServer.Enabled = free;
             // bandeau
-            SetChip(lblServer, connected ? 2 : client.WantConnected ? 1 : 0, W("RÃ©seau : ")
-                + (connected ? W("connectÃ©") + "   " + client.PingMs + " ms" : client.WantConnected ? W("connexion...") : W("hors ligne")));
+            SetChip(lblServer, connected ? 2 : client.WantConnected ? 1 : 0, W("Réseau : ")
+                + (connected ? W("connecté") + "   " + client.PingMs + " ms" : client.WantConnected ? W("connexion...") : W("hors ligne")));
             SetChip(lblGame, game ? 2 : gameDir != null ? 1 : 0, W("Jeu : ")
-                + (game ? W("lancÃ©") + "   " + client.GameFps + W(" img/s") : gameDir != null ? W("prÃªt Ã  lancer") : W("introuvable")));
+                + (game ? W("lancé") + "   " + client.GameFps + W(" img/s") : gameDir != null ? W("prêt à lancer") : W("introuvable")));
             SetChip(lblSession, inSession ? 2 : 0, W("Session : ")
-                + (inSession ? (client.SessionPublic ? W("publique") : W("privÃ©e")) + "   " + client.SessionCount + "/" + client.SessionMax : W("aucune")));
+                + (inSession ? (client.SessionPublic ? W("publique") : W("privée")) + "   " + client.SessionCount + "/" + client.SessionMax : W("aucune")));
             // 2. session
             string sd;
             bool showCode = inSession && client.SessionCode.Length > 0;
@@ -4708,14 +4708,14 @@ namespace Jak2Online
             lblCodeBig.Visible = showCode;
             if (showCode) lblSessDetail.SetBounds(132, 24, 196, 36); else lblSessDetail.SetBounds(12, 24, 380, 36);
             if (inSession)
-                sd = (client.SessionPublic ? W("Partie PUBLIQUE") : W("Partie PRIVÃ‰E"))
-                    + (client.HostId == client.MyId ? W(" (tu es l'hÃ´te)") : "")
+                sd = (client.SessionPublic ? W("Partie PUBLIQUE") : W("Partie PRIVÉE"))
+                    + (client.HostId == client.MyId ? W(" (tu es l'hôte)") : "")
                     + "\n" + client.SessionCount + "/" + client.SessionMax + W(" joueurs  -  PvP ") + (client.SessionPvp ? W("oui") : W("non"))
                     + (client.InWorld && client.Prof != null ? W("   -   niveau ") + client.Prof.Level + ", " + client.TestMoney + W(" orbes") : "");
             else if (connected)
-                sd = W("Choisis le monde public, crÃ©e une partie privÃ©e\nou entre le code d'un ami.");
+                sd = W("Choisis le monde public, crée une partie privée\nou entre le code d'un ami.");
             else
-                sd = W("Connecte-toi d'abord (Ã©tape 1).");
+                sd = W("Connecte-toi d'abord (étape 1).");
             if (lblSessDetail.Text != sd) lblSessDetail.Text = sd;
             btnCopyCode.Visible = inSession && client.SessionCode.Length > 0;
             btnWorld.Enabled = connected && !inSession;
@@ -4728,9 +4728,9 @@ namespace Jak2Online
             if (Text != tt) Text = tt;
             string hs;
             if (server != null)
-                hs = W("Serveur sur ce PC, port ") + server.Port + " : " + server.PlayerCount + W(" connectÃ©(s). Ouvre ce port (TCP) sur ta box et donne ton IP publique Ã  tes amis.");
+                hs = W("Serveur sur ce PC, port ") + server.Port + " : " + server.PlayerCount + W(" connecté(s). Ouvre ce port (TCP) sur ta box et donne ton IP publique à tes amis.");
             else if (client.UseRelay && connected)
-                hs = W("Relais internet gratuit : ") + client.RelayName + W(" (aucun port Ã  ouvrir).");
+                hs = W("Relais internet gratuit : ") + client.RelayName + W(" (aucun port à ouvrir).");
             else if (client.WantConnected && !connected)
                 hs = client.Status;
             else
@@ -4744,7 +4744,7 @@ namespace Jak2Online
             foreach (PlayerEntry e in pl)
             {
                 string s = e.Name;
-                if ((e.Flags & Proto.PFLAG_HOST) != 0) s += W(" (hÃ´te)");
+                if ((e.Flags & Proto.PFLAG_HOST) != 0) s += W(" (hôte)");
                 if ((e.Flags & Proto.PFLAG_ME) != 0) s += W(" (vous)");
                 s += "  " + (e.Level.Length > 0 ? e.Level : "-") + "  PV " + (int)e.Health + "  " + e.Ping + " ms";
                 lstPlayers.Items.Add(s);
@@ -4758,7 +4758,7 @@ namespace Jak2Online
             // ligne, on demande d'abord : le fermer coupe la connexion du jeu
             if (e.CloseReason == CloseReason.UserClosing && client.GameAttached && client.SessionId != 0)
             {
-                if (MessageBox.Show(this, W("Tu es en ligne : fermer ce programme coupe la connexion du jeu. Fermer quand mÃªme ?"),
+                if (MessageBox.Show(this, W("Tu es en ligne : fermer ce programme coupe la connexion du jeu. Fermer quand même ?"),
                         W("Jak 2 En Ligne"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 {
                     e.Cancel = true;
