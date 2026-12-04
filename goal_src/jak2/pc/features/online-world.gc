@@ -1562,14 +1562,14 @@
     "JetBoard" "" "" "" "Dark Jak" "Dark Jak : bombe" "Dark Jak : explosion" "Dark Jak : geant"
     "" "Dark Jak : invincible" "" "" "" "" "" ""
     "" "" "" "" "" "" "" ""
-    "" "" "" "" "" "" "" ""
-    "" "" "" "" "Munitions pleines" "Soin complet" "Eco noir (Dark Jak)" ""
+    "" "" "" "" "" "" "Jak bleu nuit" "Jak vert jade"
+    "Jak or" "Jak rose" "Jak gris acier" "" "Munitions pleines" "Soin complet" "Eco noir (Dark Jak)" ""
     "Turbo (60 s)" "Super saut (60 s)" "Peau d'acier (60 s)" "Fantome (2 min)" "Radar (3 min)" "Double XP (10 min)" "Aimant a orbes (10 min)" "Regeneration (60 s)"
-    "5 vies au sol" "Caisse de munitions au sol" "" "" "" "" "" ""
+    "5 vies au sol" "Caisse de munitions au sol" "" "Jak rouge" "" "" "" ""
     "" "" "le Hip Hog" "le port de Haven" "le bidonville" "le repaire souterrain" "le centre de Haven" "la zone industrielle"
     "la foret de Haven" "Dead Town" "le temple de la montagne" "la station de pompage" "la mine a ciel ouvert" "le stade" "" ""
     "" "" "" "Grosse tete" "Petite tete" "" "Monde miroir" "Sans barbiche (Jak)"
-    "" "" "" "" "" "" "" ""
+    "" "Jak cuivre" "Jak neon" "Jak spectre" "Jak ombre" "" "" ""
     "" "" "" "" "" "" "" ""
     "" "" "" "" "" "" "" ""
     )
@@ -1583,14 +1583,14 @@
     "JetBoard" "" "" "" "Dark Jak" "Dark Jak: bomb" "Dark Jak: blast" "Dark Jak: giant"
     "" "Dark Jak: invincible" "" "" "" "" "" ""
     "" "" "" "" "" "" "" ""
-    "" "" "" "" "" "" "" ""
-    "" "" "" "" "Full ammo" "Full heal" "Dark eco (Dark Jak)" ""
+    "" "" "" "" "" "" "Night-blue Jak" "Jade-green Jak"
+    "Gold Jak" "Pink Jak" "Steel-grey Jak" "" "Full ammo" "Full heal" "Dark eco (Dark Jak)" ""
     "Turbo (60 s)" "Super jump (60 s)" "Steel skin (60 s)" "Ghost (2 min)" "Radar (3 min)" "Double XP (10 min)" "Orb magnet (10 min)" "Regeneration (60 s)"
-    "5 lives on the ground" "Ammo crate on the ground" "" "" "" "" "" ""
+    "5 lives on the ground" "Ammo crate on the ground" "" "Red Jak" "" "" "" ""
     "" "" "the Hip Hog" "Haven port" "the slums" "the Underground hideout" "Haven center" "the industrial zone"
     "Haven Forest" "Dead Town" "the Mountain Temple" "the Pumping Station" "the Strip Mine" "the Stadium" "" ""
     "" "" "" "Big head" "Small head" "" "Mirror world" "No goatee (Jak)"
-    "" "" "" "" "" "" "" ""
+    "" "Copper Jak" "Neon Jak" "Spectre Jak" "Shadow Jak" "" "" ""
     "" "" "" "" "" "" "" ""
     "" "" "" "" "" "" "" ""
     )
@@ -1602,10 +1602,10 @@
     1 1 1 1 0 0 0 0 0 0 0 0 1 1 1 0
     0 0 0 0 0 0 0 0 1 0 0 0 1 1 1 1
     0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0 0 0 0 5 5 5 0
-    6 6 6 6 6 6 6 6 5 5 0 0 0 0 0 0
+    0 0 0 0 0 0 4 4 4 4 4 0 5 5 5 0
+    6 6 6 6 6 6 6 6 5 5 0 4 0 0 0 0
     0 0 5 5 5 5 5 5 5 5 5 5 5 5 0 0
-    0 0 0 4 4 0 4 4 0 0 0 0 0 0 0 0
+    0 0 0 4 4 0 4 4 0 4 4 4 4 0 0 0
     0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
     )
   )
@@ -1615,10 +1615,10 @@
     6 7 8 9 0 0 0 0 0 0 0 0 14 15 16 0
     0 0 0 0 0 0 0 0 10 0 0 0 13 22 23 25
     0 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 0
-    0 1 2 3 4 5 6 7 4 5 0 0 0 0 0 0
+    0 0 0 0 0 0 9 10 11 12 13 0 0 1 2 0
+    0 1 2 3 4 5 6 7 4 5 0 8 0 0 0 0
     0 0 10 11 12 13 14 15 16 17 18 19 20 21 0 0
-    0 0 0 17 18 0 20 21 0 0 0 0 0 0 0 0
+    0 0 0 17 18 0 20 21 0 23 24 25 26 0 0 0
     0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
     )
   )
@@ -1918,6 +1918,11 @@
 (defconstant OW_MAP_HIDE 12)
 (define-extern online-coll-test! (function int none))
 (define-extern online-coll-test-tick! (function none))
+
+;; skins (online.gc) : teinte de Jak, numero valide, skin vu sur un avatar distant
+(define-extern ow-skin-num (function int int))
+(define-extern ow-skin-local-tint! (function none))
+(define-extern ow-skin-seen-num (function int))
 
 (define-extern online-maps-test! (function int none))
 (define-extern ow-mer-test! (function int none))
@@ -2918,34 +2923,103 @@
   )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; PERSONNAGES : dans Jak 2 en ligne, tout le monde joue Jak (la version Jak 3 pose d'autres corps,
-;; des modeles ajoutes absents de ce mod). Les fonctions restent pour le reste du code.
+;; SKINS : le corps reste celui de Jak (les modeles des autres personnages de Jak 3 sont absents
+;; de ce mod). Un skin = couleur + halo, et un skin s'ACHETE : le numero valide vient toujours de
+;; Jak2Online.exe (Ext.perso), jamais d'un client.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; skin -> objet du catalogue (-1 = Jak, gratuit) ; MEME ordre que Profil.PersoItem du programme
+(define *ow-perso-item* (new 'static 'array int8 11 -1 75 54 55 56 57 58 105 106 107 108))
+
+(defun ow-perso-item ((k int))
+  (if (or (< k 0) (>= k OW_PERSO_COUNT)) -1 (the-as int (-> *ow-perso-item* k)))
+  )
+
 (defun ow-perso-name ((k int))
-  "Jak"
+  (if (<= k 0) "Jak" (ow-item-name (ow-perso-item k)))
   )
 
 (defun ow-perso-owned? ((k int))
-  (<= k 0)
+  (or (<= k 0) (ow-owned? (ow-perso-item k)))
   )
 
 (defun ow-perso-want ()
-  0
+  "le skin valide par le programme pour moi (0 = Jak)"
+  (ow-skin-num (the-as int (-> *online-ext* perso)))
   )
 
 (defun ow-perso-choose! ((k int))
-  (none)
+  "demande le skin k : Jak2Online.exe verifie l'achat (et le niveau) puis nous le renvoie"
+  (cond
+    ((or (< k 0) (>= k OW_PERSO_COUNT))
+     (sound-play "generic-beep")
+     #f
+     )
+    ((not (ow-perso-owned? k))
+     (sound-play "generic-beep")
+     (ow-hint! (online-fr "Achete d'abord ce skin" "Buy this skin first"))
+     #f
+     )
+    (else
+     (online-push-out-event! ONLINE_EVENT_PERSO 0 0.0 k (the-as vector #f))
+     (ow-hint! (online-fr "Skin demande : ~S" "Skin requested: ~S") (ow-perso-name k))
+     (sound-play "skill-pickup")
+     #t
+     )
+    )
   )
 
 (define-extern ow-shop-rows! (function int int none))
 
 (defun ow-perso-rows! ()
-  (none)
-  )
+  "lignes de la categorie APPARENCE : Jak + les skins achetes ou a acheter"
+  (let ((k 0))
+    (while (< k OW_PERSO_COUNT)
+      (let ((id (ow-perso-item k))
+             (on (= k *ow-perso-cur*))
+             )
+        (if (< id 0)
+            (begin
+              (ow-row OW_TA_PERSO k #t "Jak")
+              (ow-row-right! (if on (online-fr "ACTIF" "ON") (online-fr "GRATUIT" "FREE"))
+                  (the-as int (if on (font-color green) (font-color progress))))
+              )
+            (begin
+              ;; non achete : la ligne sert a l'acheter (OW_TA_BUY verifie prix et niveau) ; achete : on le porte
+              (ow-row (if (ow-owned? id) OW_TA_PERSO OW_TA_BUY) (if (ow-owned? id) k id) #t "~S" (ow-item-name id))
+              (ow-row-right!
+                  (cond
+                    (on (online-fr "ACTIF" "ON"))
+                    ((not (ow-owned? id)) (ow-item-state (-> *online-world* str3) id))
+                    (else (online-fr "CHOISIR" "WEAR"))
+                    )
+                  (the-as int
+                      (cond
+                        (on (font-color green))
+                        ((not (ow-owned? id)) (ow-item-color id))
+                        (else (font-color progress))
+                        )
+                      )
+                  )
+              )
+            )
+          )
+        (+! k 1)
+        )
+      )
+    (none)
+    )
 
 (defun ow-perso-tick! ()
-  (set! *ow-perso-cur* 0)
+  "chaque image : le skin vient du serveur, on repose la teinte sur Jak (+ octets de test)"
+  (set! *ow-perso-cur* (ow-perso-want))
+  (ow-skin-local-tint!)
+  (let ((loc (-> *online-shm* local)))
+    ;; octets de diagnostic lus par les tests de Jak2Online.exe : 19 = mon skin,
+    ;; 20 = skin de l'avatar distant que je vois (0 si personne)
+    (set! (-> loc pad 19) (the-as uint *ow-perso-cur*))
+    (set! (-> loc pad 20) (the-as uint (ow-skin-seen-num)))
+    )
   (none)
   )
 
@@ -3237,6 +3311,9 @@
                  (ow-shop-rows! 60 62)
                  (ow-shop-rows! 72 73)
                  )
+               )
+           (if (ow-cat! 11 (online-fr "APPARENCE (SKINS)" "APPEARANCE (SKINS)"))
+               (ow-perso-rows!)
                )
            (if (ow-cat! 12 "STYLE")
                (ow-cosm-rows!)
@@ -4872,6 +4949,14 @@
       ((and (>= arg 550) (< arg 555))
        ;; banc de test : style active / coupe
        (set! *ow-cosm-off* (logxor *ow-cosm-off* (ash 1 (+ arg -550))))
+       )
+      ((and (>= arg 590) (< arg 601))
+       ;; banc de test : demande le skin (arg - 590) ; Jak2Online.exe verifie l'achat puis repond
+       (ow-perso-choose! (+ arg -590))
+       )
+      ((and (>= arg 500) (< arg 532))
+       ;; banc de test : achat d'un objet d'id 96..127 (arg - 500 + 96)
+       (online-push-out-event! ONLINE_EVENT_BUY 0 0.0 (+ 96 (- arg 500)) (the-as vector #f))
        )
       ((and (>= arg 100) (< arg 196))
        ;; achat de l'objet (arg - 100) par le chemin normal (verifie par Jak2Online.exe ; a distance : +50 %)

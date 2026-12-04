@@ -637,14 +637,128 @@
   )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; PERSONNAGES JOUABLES : dans Jak 2 en ligne, tout le monde joue Jak (les corps des autres
-;; personnages de la version Jak 3 sont des modeles ajoutes, absents de ce mod).
-;; Les fonctions restent (le reste du code les appelle) mais ne changent rien.
+;; SKINS : dans Jak 2 en ligne, le corps reste celui de Jak ; un skin change sa COULEUR et son
+;; HALO. Le numero (0 = Jak, gratuit) est achete et VERIFIE par Jak2Online.exe (achat + niveau) :
+;; le jeu ne choisit jamais son skin lui-meme, il recoit celui du serveur (remote.skin, Ext.perso).
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defconstant OW_PERSO_COUNT 1)
-(defconstant OW_PERSO_DAXTER 6)
-(define *ow-perso-cur* 0) ;; personnage pose sur MON Jak (toujours 0 = Jak)
+;; (OW_PERSO_COUNT / OW_PERSO_DAXTER : dans online-h.gc, partages avec online-world.gc)
+(define *ow-perso-cur* 0) ;; skin pose sur MON Jak (0 = Jak)
+
+;; teintes (memes numeros que Profil.PersoItem dans Jak2OnlineMonde.cs) : r, g, b puis halo 0..1.
+;; r/g/b multiplient la couleur du modele ; halo ajoute de la lumiere (color-emissive) de cette couleur.
+(define *ow-skin-tint*
+  (new 'static 'array float 44
+    1.00 1.00 1.00 0.00   ;; 0  Jak
+    1.00 0.35 0.30 0.00   ;; 1  Jak rouge      (objet 75)
+    0.35 0.55 1.00 0.00   ;; 2  Jak bleu nuit  (54)
+    0.40 1.00 0.55 0.00   ;; 3  Jak vert jade  (55)
+    1.00 0.80 0.30 0.05   ;; 4  Jak or         (56)
+    1.00 0.40 0.75 0.00   ;; 5  Jak rose       (57)
+    0.65 0.70 0.80 0.00   ;; 6  Jak gris acier (58)
+    1.00 0.55 0.25 0.05   ;; 7  Jak cuivre     (105)
+    0.45 0.95 1.00 0.25   ;; 8  Jak neon       (106)
+    0.80 0.85 1.00 0.35   ;; 9  Jak spectre    (107)
+    0.45 0.30 0.70 0.15   ;; 10 Jak ombre      (108)
+    )
+  )
+
+(defun ow-skin-num ((k int))
+  "numero de skin valide (0 = Jak)"
+  (if (or (< k 0) (>= k OW_PERSO_COUNT)) 0 k)
+  )
+
+(defun ow-skin-clamp ((f float))
+  (fmax 0.0 (fmin 1.0 f))
+  )
+
+(defun ow-skin-tint-into! ((k int) (cm vector) (ce vector))
+  "teinte du skin k sur des couleurs ABSOLUES (jamais cumulees) : cm multipliee, ce + halo"
+  (let ((o (* 4 (ow-skin-num k))))
+    (when (!= o 0)
+      (let ((tr (-> *ow-skin-tint* o))
+            (tg (-> *ow-skin-tint* (+ o 1)))
+            (tb (-> *ow-skin-tint* (+ o 2)))
+            (glow (-> *ow-skin-tint* (+ o 3)))
+            )
+        (set! (-> cm x) (ow-skin-clamp (* (-> cm x) tr)))
+        (set! (-> cm y) (ow-skin-clamp (* (-> cm y) tg)))
+        (set! (-> cm z) (ow-skin-clamp (* (-> cm z) tb)))
+        (when (< 0.0 glow)
+          (set! (-> ce x) (ow-skin-clamp (+ (-> ce x) (* glow tr))))
+          (set! (-> ce y) (ow-skin-clamp (+ (-> ce y) (* glow tg))))
+          (set! (-> ce z) (ow-skin-clamp (+ (-> ce z) (* glow tb))))
+          )
+        )
+      )
+    (none)
+    )
+  )
+
+(define *ow-skin-base* (new 'static 'vector :x 1.0 :y 1.0 :z 1.0 :w 1.0))   ;; couleur de Jak telle que posee par le jeu
+(define *ow-skin-base-e* (new 'static 'vector :x 0.0 :y 0.0 :z 0.0 :w 1.0)) ;; halo de base
+(define *ow-skin-last* (new 'static 'vector :x 1.0 :y 1.0 :z 1.0 :w 1.0))   ;; ce que NOUS avons pose l'image derniere
+(define *ow-skin-last-e* (new 'static 'vector :x 0.0 :y 0.0 :z 0.0 :w 1.0))
+
+(defun ow-color-changed? ((a vector) (b vector))
+  "le jeu a-t-il change cette couleur depuis notre dernier reglage ?"
+  (or (< 0.008 (fabs (- (-> a x) (-> b x))))
+      (< 0.008 (fabs (- (-> a y) (-> b y))))
+      (< 0.008 (fabs (- (-> a z) (-> b z))))
+      )
+  )
+
+(defun ow-skin-local-tint! ()
+  "repose MA teinte sur Jak, sans jamais l'empiler : si le jeu a change la couleur (dark jak,
+   flash de degat, fondu...), sa valeur redevient la base et la teinte est remise dessus"
+  (let ((t *target*))
+    (when (and t (-> t draw))
+      (let ((cm (-> t draw color-mult))
+            (ce (-> t draw color-emissive))
+            )
+        (when (ow-color-changed? cm *ow-skin-last*)
+          (vector-copy! *ow-skin-base* cm)
+          )
+        (when (ow-color-changed? ce *ow-skin-last-e*)
+          (vector-copy! *ow-skin-base-e* ce)
+          )
+        (vector-copy! cm *ow-skin-base*)
+        (vector-copy! ce *ow-skin-base-e*)
+        (ow-skin-tint-into! *ow-perso-cur* cm ce)
+        (vector-copy! *ow-skin-last* cm)
+        (vector-copy! *ow-skin-last-e* ce)
+        )
+      )
+    (none)
+    )
+  )
+
+(defun ow-skin-untint! ()
+  "enleve ma teinte juste avant d'envoyer ma pose : le destinataire recoit la couleur reelle de
+   mon modele et reposera SA teinte (le skin ne serait pas applique deux fois sinon)"
+  (let ((t *target*))
+    (when (and t (-> t draw))
+      (vector-copy! (-> t draw color-mult) *ow-skin-base*)
+      (vector-copy! (-> t draw color-emissive) *ow-skin-base-e*)
+      )
+    (none)
+    )
+  )
+
+(defun ow-skin-seen-num ()
+  "skin du premier joueur distant actif (octet de diagnostic des tests du programme)"
+  (let ((out 0) (i 0))
+    (while (< i ONLINE_MAX_PUPPETS)
+      (let ((rs (-> *online-shm* remote i)))
+        (when (and (!= 0 (the-as int (-> rs active))) (!= 0 (the-as int (-> rs player-id))))
+          (set! out (the-as int (-> rs skin)))
+          )
+        )
+      (+! i 1)
+      )
+    out
+    )
+  )
 
 (defun ow-perso-pitch ((k int))
   "voix du personnage (1524 = une octave) : Jak seulement"
@@ -1505,7 +1619,9 @@
         (let ((before len))
           ;; Jak d'abord (indispensable), Daxter en dernier (le plus gros)
           (let ((jofs len))
+            (ow-skin-untint!) ;; couleur reelle : la teinte sera reposee par le receveur
             (set! len (online-pose-add-part! buf len ONLINE_PART_JAK t inv geo))
+            (ow-skin-local-tint!) ;; et remise chez moi immediatement
             ;; personnage choisi (0 = Jak) : case libre de l'en-tete de la piece
             (if (< jofs len)
                 (online-set-u16! buf (+ jofs 6) (logior *ow-perso-cur* (ash (ow-acc-packed) 8)))
@@ -1549,7 +1665,7 @@
                   )
                 )
               )
-            (when (and (-> t sidekick) (or (<= *ow-perso-cur* 4) (= *ow-perso-cur* OW_PERSO_DAXTER)))
+            (when (and (-> t sidekick) (!= *ow-perso-cur* OW_PERSO_DAXTER))
               (set! len (online-pose-add-part! buf len ONLINE_PART_DAXTER (-> t sidekick 0) inv 0))
               (when (!= len before)
                 (+! count 1)
@@ -2415,6 +2531,7 @@
                       #f
                       )
                     ;; joueur en Daxter (mode indax) : seul Daxter se voit, pas le corps de Jak
+                    (ow-skin-tint-into! (the-as int (-> *online-shm* remote i skin)) (-> p draw color-mult) (-> p draw color-emissive)) ;; sa teinte de skin (numero ecrit par Jak2Online.exe)
                     (if (= (-> p perso) OW_PERSO_DAXTER)
                         (logior! (-> p draw status) (draw-control-status no-draw))
                         )

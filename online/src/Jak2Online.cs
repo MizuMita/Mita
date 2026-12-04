@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 //  JAK 3 EN LIGNE - Jak2Online.exe
 //  Programme compagnon du mod "Jak 3 Coop Multiplayer" (OpenGOAL).
 //
@@ -3655,6 +3655,9 @@ namespace Jak2Online
                     MemberInfo hmi;
                     if ((members.TryGetValue(rm.Id, out hmi) ? hmi.HouseOwner : 0u) != myHouseOwner) PutStr(rem, o + 96, "ow-ailleurs", 16);
                     else Buffer.BlockCopy(rs, 64, rem, o + 96, 16); // niveau
+                     // octet 112 : skin de ce joueur (numero valide par SON programme ; 0 = Jak)
+                     MemberInfo smi;
+                     rem[o + 112] = (byte)(members.TryGetValue(rm.Id, out smi) ? Math.Max(0, Math.Min(Profil.PersoItem.Length - 1, smi.Skin)) : 0);
                 }
                 // poses (squelettes) des joueurs visibles
                 for (int s = 0; s < slots.Length; s++)
@@ -5659,7 +5662,7 @@ namespace Jak2Online
             Check("monde en ligne dans les deux jeux", Wait(() => (UiF(a) & 2) != 0 && (UiF(b) & 2) != 0 && Loaded(a) && Loaded(b) && Lvl(a).StartsWith("cty") && Lvl(b).StartsWith("cty"), 240000));
             Thread.Sleep(10000);
             b.TestCommand(84); Thread.Sleep(3000);
-            string[] nm = { "jak", "keira", "jak2", "jak1hd", "jak4", "tess", "daxter", "ashelin", "torn", "sig", "samos" };
+            string[] nm = { "jak", "rouge", "bleu", "jade", "or", "rose", "acier", "cuivre", "neon", "spectre", "ombre" };
             int[] item = { -1, 75, 54, 55, 56, 57, 58, 105, 106, 107, 108 };
             int from = 1;
             int.TryParse(Environment.GetEnvironmentVariable("JAK2ONLINE_PERSOS_FROM") ?? "1", out from);

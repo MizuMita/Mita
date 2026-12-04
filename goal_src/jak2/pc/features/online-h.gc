@@ -106,7 +106,9 @@
    (deaths      uint32              :offset 76)
    (name        uint8      16       :offset 80)
    (level       uint8      16       :offset 96)
-   (pad         uint8      16       :offset 112)
+   ;; skin : numero autoritaire (0 = Jak) ecrit par Jak2Online.exe, jamais par le client
+   (skin        uint32              :offset 112)
+   (pad         uint8      15       :offset 116)
    )
   :size-assert #x80
   )
@@ -306,7 +308,8 @@
    (flags    uint16  :offset 18)
    (has-pos  uint32  :offset 20)
    (flags2   uint8   :offset 24)   ;; 1 fantome (cache sur les cartes), 2 version modifiee / suspect
-   (pad      uint8 7 :offset 25)
+   (skin     uint8   :offset 25)   ;; skin de ce joueur (0 = Jak) : decide par Jak2Online.exe
+   (pad      uint8 6 :offset 26)
    )
   :size-assert 32
   )
@@ -449,7 +452,10 @@
 (defconstant ONLINE_EVENT_HOUSE 26)   ;; jeu -> programme : je suis dans la maison de player-id (0 = dehors) ; mode = maison + 1
 (defconstant ONLINE_EVENT_INVITE 27)  ;; jeu -> programme : j'invite player-id dans ma maison (mode) ;
                                       ;; programme -> jeu : player-id m'invite dans sa maison (mode)
-(defconstant ONLINE_EVENT_PERSO 23)   ;; jeu -> programme : je choisis ce personnage (mode = numero, 0 = Jak)
+(defconstant ONLINE_EVENT_PERSO 23)   ;; jeu -> programme : je choisis ce skin (mode = numero, 0 = Jak)
+;; skins de Jak (couleur + halo) : numeros partages avec Profil.PersoItem de Jak2Online.exe
+(defconstant OW_PERSO_COUNT 11)       ;; 0 = Jak (gratuit) + 10 skins achetes
+(defconstant OW_PERSO_DAXTER 255)     ;; (jak 2 : aucun skin ne remplace le corps de Jak)
 (defconstant ONLINE_EVENT_WEAR 30)    ;; jeu -> programme : accessoires portes (mode : octet 0 tete, 1 visage, 2 dos)
 (defconstant ONLINE_EVENT_DIALOG 29)  ;; programme -> jeu : jouer le dialogue (mode = numero)
 (defconstant ONLINE_EVENT_MAIL 28)    ;; jeu -> programme : je releve la boite aux lettres (mode = maison x 16 + boite)

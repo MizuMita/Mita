@@ -415,19 +415,19 @@ namespace Jak2Online
             Add(72, "5 vies au sol", KIND_CONSUMABLE, 4, 60, -1, 1);
             Add(73, "Caisse de munitions au sol", KIND_CONSUMABLE, 5, 40, -1, 1);
             Add(74, "ECO BLEU (3 min)", KIND_CONSUMABLE, 6, 150, -1, 3);
-            // PERSONNAGES jouables (corps sur le squelette de Jak, voir online.gc) : Jak est gratuit
-            Add(75, "Keira", KIND_ITEM, 8, 1500, -1, 3);
-            // PERSONNAGES (objets a nous, bits 9-13)
-            Add(54, "Jak 2", KIND_ITEM, 9, 1200, -1, 3);
-            Add(55, "Jak 1 HD", KIND_ITEM, 10, 1000, -1, 3);
-            Add(56, "Jak 4", KIND_ITEM, 11, 3000, -1, 8);
-            Add(57, "Tess", KIND_ITEM, 12, 1500, -1, 3);
-            Add(58, "Daxter", KIND_ITEM, 13, 500, -1, 1);
-            // 1.3 : personnages de Jak 3 (bits 23..26)
-            Add(105, "Ashelin", KIND_ITEM, 23, 2500, -1, 8);
-            Add(106, "Torn", KIND_ITEM, 24, 2500, -1, 8);
-            Add(107, "Sig", KIND_ITEM, 25, 4000, -1, 12);
-            Add(108, "Samos", KIND_ITEM, 26, 5000, -1, 15);
+            // SKINS (objets a nous) : le corps reste celui de Jak, le skin change sa couleur + halo
+            // (teintes dans online.gc). numeros des skins = index de Profil.PersoItem ; Jak = gratuit.
+            Add(75, "Jak rouge", KIND_ITEM, 8, 1500, -1, 3);
+            Add(54, "Jak bleu nuit", KIND_ITEM, 9, 1200, -1, 3);
+            Add(55, "Jak vert jade", KIND_ITEM, 10, 1000, -1, 3);
+            Add(56, "Jak or", KIND_ITEM, 11, 3000, -1, 8);
+            Add(57, "Jak rose", KIND_ITEM, 12, 1500, -1, 3);
+            Add(58, "Jak gris acier", KIND_ITEM, 13, 500, -1, 1);
+            // 1.3 : skins "rares" (bits 23..26)
+            Add(105, "Jak cuivre", KIND_ITEM, 23, 2500, -1, 8);
+            Add(106, "Jak neon", KIND_ITEM, 24, 2500, -1, 8);
+            Add(107, "Jak spectre", KIND_ITEM, 25, 4000, -1, 12);
+            Add(108, "Jak ombre", KIND_ITEM, 26, 5000, -1, 15);
             // MAISONS (bits 14-16) et STYLE (bits 17-21)
             // (1.3 : prix revus d'apres ce qu'on gagne en jouant : ~5 000 a 10 000 orbes par heure)
             Add(96, "Maison : cabane dans les bois", KIND_ITEM, 14, 3000, -1, 3);
@@ -780,16 +780,24 @@ namespace Jak2Online
             }
         }
 
-        // personnage joue : Jak (0) toujours, les autres s'ils sont achetes
+        // skin joue : Jak (0) toujours, les autres s'ils sont achetes ET au niveau requis
         public static readonly int[] PersoItem = { -1, 75, 54, 55, 56, 57, 58, 105, 106, 107, 108 };
-        public bool SetPerso(int k)
+        // 0 = ok, 1 = skin inconnu ou non achete, 5 = niveau requis pas atteint
+        public int SetPersoChecked(int k)
         {
-            if (k < 0 || k >= PersoItem.Length) return false;
-            if (k > 0 && !Owns(PersoItem[k])) return false;
+            if (k < 0 || k >= PersoItem.Length) return 1;
+            if (k > 0)
+            {
+                int it = PersoItem[k];
+                if (!Owns(it)) return 1;
+                Catalog.Item ci = it >= 0 && it < Catalog.Count ? Catalog.Items[it] : null;
+                if (ci != null && ci.Level > Level) return 5;
+            }
             lock (lk) { Perso = k; dirty = true; }
             Save(true);
-            return true;
+            return 0;
         }
+        public bool SetPerso(int k) { return SetPersoChecked(k) == 0; }
 
         // ACCESSOIRES portes : seulement des accessoires achetes (sinon : rien a cet emplacement)
         public static int CosmItem(int slot, int index)
@@ -848,6 +856,7 @@ namespace Jak2Online
         public ulong Uid;
         public string Name = "";
         public int Level = 1;
+        public int Skin;               // skin de ce joueur (0 = Jak) : annonce par lui, valide par son propre programme
         public long Xp;
         public int Flags;             // 1 profil du monde, 2 createur
         public bool Verified;
@@ -882,7 +891,8 @@ namespace Jak2Online
     {
         // ---------------- messages de session (chat, identite, moderation...)
         public const byte MSG_HELLO = 1, MSG_CHAT = 2, MSG_ADMIN = 3, MSG_BANLIST = 4, MSG_KILL = 5,
-            MSG_BOUNTY = 6, MSG_RACE = 7, MSG_HELLO_REQ = 8, MSG_EVENT = 9, MSG_REPORT = 11, MSG_NOTE = 12, MSG_VERSION = 13, MSG_COOP = 14, MSG_SHOT = 15, MSG_HOUSE = 16, MSG_INVITE = 17, MSG_CLOCK = 18;
+            MSG_BOUNTY = 6, MSG_RACE = 7, MSG_HELLO_REQ = 8, MSG_EVENT = 9, MSG_REPORT = 11, MSG_NOTE = 12, MSG_VERSION = 13, MSG_COOP = 14, MSG_SHOT = 15, MSG_HOUSE = 16, MSG_INVITE = 17, MSG_CLOCK = 18,
+            MSG_PERSO = 19;   // skin d'un joueur (1 octet) : diffuse par celui qui l'a choisi
 
         // commandes de moderation (le jeu utilise les memes numeros, voir online-world.gc)
         public const int CMD_KICK = 1, CMD_BAN = 2, CMD_UNBAN = 3, CMD_MUTE = 4, CMD_UNMUTE = 5, CMD_FREEZE = 6,
@@ -1058,6 +1068,21 @@ namespace Jak2Online
             }));
         }
 
+        // ---------------- skins : j'annonce le mien (target 0 = tous), le serveur ne valide rien de plus
+        // (le skin d'un joueur n'est valide que par SON programme : ici on ne fait que le transmettre)
+        void SendMySkin(uint target)
+        {
+            if (profil == null) return;
+            SendMsg(MSG_PERSO, target, new byte[] { (byte)Math.Max(0, Math.Min(Profil.PersoItem.Length - 1, profil.Perso)) });
+        }
+
+        void OnSkinMsg(uint from, byte[] p)
+        {
+            if (p == null || p.Length < 1) return;
+            MemberInfo m = Member(from);
+            m.Skin = Math.Max(0, Math.Min(Profil.PersoItem.Length - 1, (int)p[0]));
+        }
+
         MemberInfo Member(uint id)
         {
             MemberInfo m;
@@ -1145,7 +1170,8 @@ namespace Jak2Online
                 switch (kind)
                 {
                     case MSG_HELLO: OnHello(from, rest); break;
-                    case MSG_HELLO_REQ: if ((DateTime.UtcNow - lastHello).TotalSeconds > 2) SendHello(from); break;
+                    case MSG_HELLO_REQ: if ((DateTime.UtcNow - lastHello).TotalSeconds > 2) { SendHello(from); SendMySkin(from); } break;
+                    case MSG_PERSO: OnSkinMsg(from, rest); break;
                     case MSG_CHAT: OnChat(from, rest); break;
                     case MSG_ADMIN: OnAdmin(from, rest); break;
                     case MSG_BANLIST: OnBanList(rest); break;
@@ -1277,6 +1303,7 @@ namespace Jak2Online
             if (isNew)
             {
                 SendHello(from);
+                SendMySkin(from);   // un nouveau venu doit connaitre mes skins choisis
                 if (IsCreateur && InWorld)
                 {
                     bool banned;
@@ -2370,8 +2397,20 @@ namespace Jak2Online
                     if (InWorld) profil.SetWear((int)mode);
                     break;
                 case EV_PERSO:
-                    if (InWorld && profil.SetPerso((int)mode))
-                        PushFeed(T("Personnage : ", "Character: ") + (mode == 0 ? "Jak" : Lang.TrFr(CurLang, Catalog.Items[Profil.PersoItem[mode]].Name)));
+                    if (InWorld)
+                    {
+                        int skinCode = profil.SetPersoChecked((int)mode);
+                        if (skinCode == 0)
+                        {
+                            int skinItem = Profil.PersoItem[profil.Perso];
+                            PushFeed(T("Skin : ", "Skin: ") + (profil.Perso == 0 ? "Jak" : Lang.TrFr(CurLang, Catalog.Items[skinItem].Name)));
+                            SendMySkin(0);   // les autres joueurs le voient (ecrit dans leur game-in par leur programme)
+                        }
+                        else
+                            PushFeed(skinCode == 5
+                                ? T("Niveau requis pour ce skin : ", "Level required for this skin: ") + Catalog.Items[Profil.PersoItem[Math.Max(0, Math.Min(Profil.PersoItem.Length - 1, (int)mode))]].Level
+                                : T("Achete d'abord ce skin", "Buy this skin first"));
+                    }
                     break;
                 case EV_EVENT:
                     OnGameEventAction((int)mode, dx, dy, dz);
@@ -2532,6 +2571,10 @@ namespace Jak2Online
                 if (m != null && (m.BadVersion || m.Suspect)) f2 |= 2;
                 if (pe.Id == MyId && profil != null && profil.PowerLeft(3) > 0f) f2 |= 1;
                 img[o + 24] = f2;
+                // octet 25 : skin de ce joueur (0 = Jak) — numero valide ICI (achat verifie), jamais pris du client
+                img[o + 25] = (byte)(pe.Id == MyId
+                    ? (profil != null ? profil.Perso : 0)
+                    : (m != null ? Math.Max(0, Math.Min(Profil.PersoItem.Length - 1, m.Skin)) : 0));
             }
             PutU32(img, b + Ext.PlayerCount, (uint)pn);
         }
