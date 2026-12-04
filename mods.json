@@ -23,7 +23,7 @@
             "jak2"
           ],
           "assets": {
-            "windows": "https://raw.githubusercontent.com/MizuMita/mita/main/dist/jak2-online-windows-1.1.0.zip",
+            "windows": "https://raw.githubusercontent.com/MizuMita/Mita/main/dist/jak2-online-windows-1.1.0.zip",
             "linux": null,
             "macos": null
           }
@@ -35,14 +35,15 @@
             "jak2"
           ],
           "assets": {
-            "windows": "https://raw.githubusercontent.com/MizuMita/mita/main/dist/jak2-online-windows-1.0.9.zip",
+            "windows": "https://raw.githubusercontent.com/MizuMita/Mita/main/dist/jak2-online-windows-1.0.9.zip",
             "linux": null,
             "macos": null
           }
         }
       ],
-      "websiteUrl": "https://github.com/MizuMita/mita"
+      "websiteUrl": "https://github.com/MizuMita/Mita"
     }
   },
   "texturePacks": {}
 }
+
