@@ -654,7 +654,7 @@ namespace Jak2Online
                                     ex.Id = nextSession++;
                                     ex.Code = wc;
                                     ex.Public = true;
-                                    ex.Pvp = true;
+                                    ex.Pvp = false; // sans PvP par defaut (le createur peut l activer depuis le menu TAB)
                                     ex.Max = Proto.MaxPlayersPerSession;
                                     ex.HostId = p.Id;
                                     sessions[ex.Id] = ex;
@@ -1849,7 +1849,7 @@ namespace Jak2Online
                             i.HostId = myId;
                             i.HostName = myName;
                             i.Public = true;
-                            i.Pvp = true;
+                            i.Pvp = false; // sans PvP par defaut (le createur peut l activer depuis le menu TAB)
                             i.Max = Proto.MaxPlayersPerSession;
                             EnterSession(i, true);
                             PublishInfo();

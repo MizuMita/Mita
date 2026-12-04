@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "sourceName": "Mita",
-  "lastUpdated": "2026-12-04T16:00:00Z",
+  "lastUpdated": "2026-12-04T17:50:00Z",
   "mods": {
     "jak2-online": {
       "displayName": "Jak 2 Online",
@@ -15,7 +15,19 @@
       "supportedGames": [
         "jak2"
       ],
-      "versions": [
+            "versions": [
+        {
+          "version": "1.1.1",
+          "publishedDate": "2026-12-04T17:50:00Z",
+          "supportedGames": [
+            "jak2"
+          ],
+          "assets": {
+            "windows": "https://raw.githubusercontent.com/MizuMita/Mita/main/dist/jak2-online-windows-1.1.1.zip",
+            "linux": null,
+            "macos": null
+          }
+        },
         {
           "version": "1.1.0",
           "publishedDate": "2026-12-04T16:00:00Z",
