@@ -108,7 +108,7 @@
    (level       uint8      16       :offset 96)
    ;; skin : numero autoritaire (0 = Jak) ecrit par Jak2Online.exe, jamais par le client
    (skin        uint32              :offset 112)
-   (pad         uint8      15       :offset 116)
+   (pad         uint8      12       :offset 116)
    )
   :size-assert #x80
   )
