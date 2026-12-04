@@ -43,7 +43,7 @@ DANS LE JEU
 
   - MONDE EN LIGNE (SESSION PUBLIQUE): le monde en ligne (voir plus bas), la session de tout
                                       le monde, sans code (MONDE1 ; si elle est pleine à 100 :
-                                      MONDE2...). PvP activé.
+                                      MONDE2...). PvP désactivé par défaut (le créateur peut l’activer via TAB > TOUT LE MONDE > "PvP : NON (activer)".
   - CRÉER UNE SESSION PUBLIQUE      : visible dans la liste, tout le monde peut rejoindre
   - CRÉER UNE SESSION PRIVÉE (CODE) : un code à 6 caractères s'affiche, donne-le à tes amis
   - JOUEURS MAX : 2 à 100   /   PVP : OUI ou NON
